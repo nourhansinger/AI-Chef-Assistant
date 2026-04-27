@@ -312,11 +312,7 @@
     <!-- SIDEBAR -->
     <div class="sidebar">
 
-        <div class="sidebar-header">
-            <a href="{% url 'chef:create_chat' %}" class="new-chat-btn">+ New Chat</a>
-        </div>
-
-        <div class="chat-list">
+        <div class="chat-list" style="flex: 1;">
             {% for chat in conversations %}
             <a href="{% url 'chef:chat_detail' chat.id %}"
                 class="chat-item {% if chat.id == active_chat.id %}active{% endif %}">
@@ -328,6 +324,10 @@
                 </form>
             </a>
             {% endfor %}
+        </div>
+
+        <div class="sidebar-header" style="border-top: 1px solid var(--border);">
+            <a href="{% url 'chef:create_chat' %}" class="new-chat-btn">+ New Chat</a>
         </div>
 
     </div>
