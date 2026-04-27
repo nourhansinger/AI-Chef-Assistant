@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI Chef Antoine</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: rgba(255, 255, 255, 0.06);
+            --panel-strong: rgba(255, 255, 255, 0.09);
+
+            --text: #eaf0ff;
+            --muted: #9aa7bd;
+
+            --accent: #d6b25e;
+            /* gold elegant */
+            --accent-soft: rgba(214, 178, 94, 0.2);
+
+            --border: rgba(255, 255, 255, 0.08);
+
+            --radius: 18px;
+
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Inter", sans-serif;
+            background: radial-gradient(circle at top, #14213d 0%, var(--bg) 55%);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: var(--panel);
+            backdrop-filter: blur(18px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 18px;
+        }
+
+        .new-chat-btn {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            border-radius: var(--radius);
+            background: var(--accent-soft);
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(214, 178, 94, 0.28);
+        }
+
+        .chat-list {
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 12px;
+            border-radius: 14px;
+            color: var(--muted);
+            display: flex;
+            justify-content: space-between;
+            text-decoration: none;
+            transition: 0.25s;
+        }
+
+        .chat-item:hover {
+            background: var(--panel-strong);
+            color: var(--text);
+        }
+
+        .chat-item.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .delete-chat {
+            opacity: 0;
+            color: #ff6b6b;
+        }
+
+        .chat-item:hover .delete-chat {
+            opacity: 1;
+        }
+
+        /* MAIN */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px 22px;
+            background: var(--panel);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-header h2 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        /* CHAT */
+        .chat-messages {
+            flex: 1;
+            padding: 26px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .message {
+            max-width: 75%;
+            display: flex;
+        }
+
+        .message.user {
+            align-self: flex-end;
+        }
+
+        .message.chef {
+            align-self: flex-start;
+        }
+
+        .bubble {
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .user .bubble {
+            background: linear-gradient(135deg, #d6b25e, #f0d38a);
+            color: #1a1a1a;
+        }
+
+        .chef .bubble {
+            background: var(--panel);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+        }
+
+        .msg-image {
+            max-width: 260px;
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+        }
+
+        /* MEAL CARD */
+        .meal-card {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+        }
+
+        .meal-card h3 {
+            margin: 0 0 6px;
+            color: var(--accent);
+        }
+
+        /* INPUT */
+        .input-area {
+            padding: 16px;
+            background: var(--panel);
+            backdrop-filter: blur(18px);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 10px 12px;
+            border-radius: 16px;
+
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .input-form input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #d6b25e, #f0d38a);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1a1a1a;
+            transition: 0.25s;
+            box-shadow: 0 10px 25px rgba(214, 178, 94, 0.25);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(214, 178, 94, 0.35);
+        }
+
+        .welcome-screen {
+            margin: auto;
+            text-align: center;
+            opacity: 0.85;
+        }
+
+        .welcome-screen h1 {
+            color: var(--accent);
+        }
+
+        /* ICON BUTTON BASE */
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+            cursor: pointer;
+
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+
+            transition: 0.25s;
+            color: var(--muted);
+        }
+
+        .icon-btn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* DELETE BUTTON (SIDEBAR) */
+        .delete-chat {
+            all: unset;
+            width: 28px;
+            height: 28px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 10px;
+            cursor: pointer;
+
+            color: #ff6b6b;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .chat-item:hover .delete-chat {
+            opacity: 1;
+        }
+
+        .delete-chat:hover {
+            background: rgba(255, 107, 107, 0.15);
+            transform: scale(1.05);
+        }
+
+        .file-input {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <div class="sidebar-header">
+            <a href="{% url 'chef:create_chat' %}" class="new-chat-btn">+ New Chat</a>
+        </div>
+
+        <div class="chat-list">
+            {% for chat in conversations %}
+            <a href="{% url 'chef:chat_detail' chat.id %}"
+                class="chat-item {% if chat.id == active_chat.id %}active{% endif %}">
+                <span>{{ chat.title }}</span>
+
+                <form action="{% url 'chef:delete_chat' chat.id %}" method="POST">
+                    {% csrf_token %}
+                    <button class="delete-chat" title="Delete chat">🗑</button>
+                </form>
+            </a>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <div class="main-content">
+
+        <div class="chat-header">
+            <h2>Chef Assistant</h2>
+            <small>{{ active_chat.created_at|date:"M d, P" }}</small>
+        </div>
+
+        <div class="chat-messages">
+
+            {% if not messages %}
+            <div class="welcome-screen">
+                <h1> Your Chef Assistant</h1>
+                <p>Send ingredients or a photo to start cooking</p>
+            </div>
+            {% endif %}
+
+            {% for msg in messages %}
+            <div class="message {{ msg.role }}">
+                <div class="bubble">
+
+                    {% if msg.image %}
+                    <img src="{{ msg.image.url }}" class="msg-image">
+                    {% endif %}
+
+                    {% if msg.role == 'user' %}
+                    {{ msg.content }}
+                    {% else %}
+                    {{ msg.data.chef_says|default:msg.content }}
+
+                    {% if msg.data.meals %}
+                    {% for meal in msg.data.meals %}
+                    <div class="meal-card">
+                        <h3>{{ meal.name }}</h3>
+                        <small>{{ meal.cooking_time }} • {{ meal.servings }} servings</small>
+
+                        <p><b>Steps:</b></p>
+                        <ol>
+                            {% for step in meal.instructions %}
+                            <li>{{ step }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        {% if active_chat %}
+        <div class="input-area">
+
+            <form class="input-form" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <label class="icon-btn" title="Upload image">
+                    📎
+                    <input type="file" name="image" accept="image/*" class="file-input">
+                </label>
+
+                <input type="text" name="text" placeholder="Type ingredients..." autocomplete="off">
+
+                <button class="send-btn" type="submit" title="Send">
+                    ➤
+                </button>
+
+            </form>
+
+        </div>
+        {% endif %}
+    </div>
+
+</body>
+
+</html>
